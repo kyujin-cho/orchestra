@@ -81,14 +81,28 @@ Full decision analysis is in **[ADR 0005](adr/0005-reported-identity.md) (Decisi
 
 | NetBird Posture Check | Input evaluated | Behavior of this client on iOS | Matches official NetBird iOS app? |
 |---|---|---|---|
-| `NBVersionCheck` | `netbirdVersion` | Passes with D7 Option A (`0.84.1-<forkname>`, stripped before `-` by `sanitizeVersion`, `netbird: version/compare.go:9-13`). Fails if left as `"development"` (Option B requires IT exemption). | Yes (honestly distinct via `-<forkname>`) |
-| `OSVersionCheck` | `goOS` + `OSVersion` | Passes via Fork Patch 3 (`UIDevice.current.systemName` / `systemVersion`). | Yes |
+| `NBVersionCheck` | `netbirdVersion` | Passes with `0.84.1-orchestra`: `sanitizeVersion` cuts everything after the first `-` (`netbird v0.84.1: version/compare.go:10-31`), so it is compared as `0.84.1`. **Passes only while the server minimum ≤ the fork's NetBird base**; raising the minimum requires rebasing the fork. `"development"` fails to parse and fails. | Yes (honestly distinct via `-<forkname>`) |
+| `OSVersionCheck` | `goOS` + `OSVersion` | Passes via Fork Patch 3 (`UIDevice.current.systemName` / `systemVersion`), **but only if the check has an `Ios` entry**: with none, `checkMinVersion` returns false for `goOS=ios` (`netbird v0.84.1: management/server/posture/os_version.go:83-87`). | Yes |
 | `GeoLocationCheck` | Source IP observed by management | Passes (real egress IP; management sockets are NECP-exempt and never proxied through `ts`/`wg`). | Yes |
 | `PeerNetworkRangeCheck` | `net.Interfaces()` prefixes + public IP | Reports iOS interface addresses without MACs; note that `net.Interfaces()` inside the NE may include sing-box's `utun` (`research/05 §6`). | Mostly (extra `utun` prefix) |
-| `ProcessCheck` | `files[]` | Returns empty on iOS -> fails if policy requires it (`netbird: client/system/info_ios.go:101-104`). | Yes |
+| `ProcessCheck` | `files[]` | **Always fails on iOS**: management returns `unsupported peer's operating system` for any `goOS` other than linux/darwin/windows (`netbird v0.84.1: management/server/posture/process.go`). Policies covering this device must not include it. | Yes |
 | `CertificateCheck` | `certificateProofs` | Not supported on mobile -> fails if policy requires it (`research/05 §6`). | Yes |
 
 **Peer approval (`research/05 §6`):** If the company runs NetBird Cloud Business or Enterprise self-hosted with peer approval enabled, a newly registered peer reaches management (`Login` succeeds) but receives an empty network map (`RequiresApproval` gates sync) until an admin approves it. Surface `PendingApproval` / empty-peer state cleanly in `NetBirdEndpointStatus` rather than retrying in a tight loop.
+
+### Network-owner answers (2026-12-07, orchestra#8)
+
+| Topic | Answer | Design consequence |
+|---|---|---|
+| Deployment | Self-hosted only | Lab mirrors it (`08-test-plan.md §3`); no Cloud-only features assumed |
+| Registration | Both setup key and SSO/OIDC | D8 "support both" stands |
+| Login expiration | Follow the server's peer login expiration | Never hard-code 24 h; drive warnings from `sessionExpiresAt` |
+| Posture checks | Enforced | Version base must stay ≥ server minimum; OS check needs an iOS entry; no process or certificate check on this device's policies |
+| Primary nameserver | Off now, may be added later | D6 off by default stays; the opt-in must remain working and tested |
+| Rosenpass | Not enabled | `nb_omit_rosenpass` is safe |
+| Version name | Must be posture-compliant | `0.84.1-orchestra` passes (see the table above) |
+
+Still open with the network owner: which checks apply to this device's groups, whether the SSO client allows a localhost PKCE redirect or has device-code flow enabled, `RoutingPeerDnsResolutionEnabled`, and peer approval.
 
 ## 4. IT questionnaire and sign-off checklist
 

@@ -146,10 +146,11 @@ Additional tracked implementation items from research:
 | 2026-12-07 | D9 fork name | **`orchestra`**, bundle ID **`dev.bluehouse.orchestra`** | kyujin-cho/orchestra#2 |
 | 2026-12-07 | Repo hosting | Forks are **open source (public)**, so public tagged repos satisfy GPLv3 Corresponding Source | #2 |
 | 2026-12-07 | Rosenpass | **Not required**: build with `nb_omit_rosenpass`, no `cloudflare/circl` replace (resolves §3 Q6) | #2 |
-
 | 2026-12-07 | D1–D5, D10, ADR 0003 | Confirmed as proposed | #2 |
 | 2026-12-07 | D6 | Route-all DNS **off by default** (recommendation) | owner |
 | 2026-12-07 | D7 | Real iOS name/version + **`0.84.1-orchestra`**, empty `uiVersion` (recommendation) | owner |
 | 2026-12-07 | D8 | **Support both** setup-key and in-app SSO registration, selectable per profile | owner |
 
-IT confirmation of D6–D8 compatibility is tracked in #8.
+| 2026-12-07 | D6–D8 network-owner answers | Self-hosted only; setup key + SSO; server-defined login expiration; posture checks enforced; no primary nameserver for now; Rosenpass off; version must pass posture | #8 |
+
+D6–D8 are compatible with the network owner's answers. Remaining follow-ups (which checks apply, SSO redirect or device flow, `RoutingPeerDnsResolutionEnabled`, peer approval) are tracked in #8.
