@@ -45,6 +45,16 @@
 				<string>sing-box</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>orchestra</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>orchestra</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
@@ -67,7 +77,7 @@
 	</dict>
 	<key>NSUbiquitousContainers</key>
 	<dict>
-		<key>iCloud.io.nekohasekai.sfamt</key>
+		<key>iCloud.dev.bluehouse.orchestra</key>
 		<dict>
 			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
 			<true/>

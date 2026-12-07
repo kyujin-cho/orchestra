@@ -250,6 +250,9 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         }
     }
 
+    // Swift imports libbox's UsePlatformAutoDetectInterfaceControl and
+    // AutoDetectInterfaceControl under these names: "Interface" is pruned
+    // because it repeats the protocol name (LibboxPlatformInterface).
     public func usePlatformAutoDetectControl() -> Bool {
         false
     }

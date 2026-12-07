@@ -3,6 +3,7 @@ import Libbox
 import NetworkExtension
 import os.log
 #if os(iOS)
+    import UIKit
     import WidgetKit
 #endif
 #if os(macOS)
@@ -236,6 +237,15 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         options.appVersion = Bundle.application.versionNumber
         options.appMarketingVersion = Bundle.application.version
         options.platformMetadata = platformMetadata()
+        #if os(iOS)
+            // The netbird endpoint reports these to management for posture
+            // checks; Go cannot detect them inside the Network Extension.
+            let (osName, osVersion) = await MainActor.run {
+                (UIDevice.current.systemName, UIDevice.current.systemVersion)
+            }
+            options.osName = osName
+            options.osVersion = osVersion
+        #endif
 
         #if os(tvOS)
             if let port = effectiveOptions["commandServerPort"] as? NSNumber {

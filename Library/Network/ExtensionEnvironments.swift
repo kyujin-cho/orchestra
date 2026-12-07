@@ -194,6 +194,9 @@ public class ExtensionEnvironments {
 
     public var taildropUnreadCount = 0
     public var pendingTaildropEndpointTag: String?
+    /// Set by orchestra://netbird/login?tag=<tag> (the netbird-authentication
+    /// notification); the Tools tab opens that endpoint's NetBird view.
+    public var pendingNetBirdLoginTag: String?
     public var toolsBadgeCount: Int {
         totalUnreadReportCount + taildropUnreadCount
     }

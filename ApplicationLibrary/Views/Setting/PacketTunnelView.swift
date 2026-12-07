@@ -13,6 +13,7 @@ struct PacketTunnelView: View {
     @State private var excludeLocalNetworks = false
     @State private var enforceRoutes = false
     @State private var excludeDeviceCommunication = false
+    @State private var sensitiveEndpointTypes: [String] = []
 
     init() {}
     var body: some View {
@@ -35,6 +36,17 @@ struct PacketTunnelView: View {
                         """, $includeAllNetworks) { newValue in
                             await SharedPreferences.includeAllNetworks.set(newValue)
                             await applySettings()
+                        }
+
+                        if includeAllNetworks, !sensitiveEndpointTypes.isEmpty {
+                            Section {
+                                Label {
+                                    Text("The selected profile has \(sensitiveEndpointTypes.joined(separator: ", ")) endpoints, which need **includeAllNetworks** off: with it on, the extension's own connections to their servers are broken (FB16748087). The netbird endpoint refuses to start, and tailscale is unreliable.")
+                                } icon: {
+                                    Image(systemName: "exclamationmark.triangle.fill")
+                                        .foregroundStyle(.orange)
+                                }
+                            }
                         }
 
                         if #available(iOS 16.4, macOS 13.3, *) {
@@ -129,10 +141,20 @@ struct PacketTunnelView: View {
         }
     }
 
+    private nonisolated func loadSensitiveEndpointTypes() async -> [String] {
+        guard let profile = try? await ProfileManager.get(SharedPreferences.selectedProfileID.get()),
+              let content = try? await profile.readAsync()
+        else {
+            return []
+        }
+        return OverlayEndpoints.includeAllNetworksSensitiveTypes(in: content)
+    }
+
     @MainActor
     private func loadSettings() async {
         #if !os(tvOS)
             includeAllNetworks = await SharedPreferences.includeAllNetworks.get()
+            sensitiveEndpointTypes = await loadSensitiveEndpointTypes()
             excludeLocalNetworks = await SharedPreferences.excludeLocalNetworks.get()
             enforceRoutes = await SharedPreferences.enforceRoutes.get()
             if #available(iOS 16.4, macOS 13.3, *) {

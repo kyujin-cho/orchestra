@@ -6,6 +6,38 @@ Experimental iOS/macOS/tvOS client for sing-box, the universal proxy platform.
 
 [SFI](https://sing-box.sagernet.org/installation/clients/sfi/) | [SFM](https://sing-box.sagernet.org/installation/clients/sfm/)
 
+## orchestra
+
+This fork ships the iOS app as **orchestra**: it runs NetBird, Tailscale and WireGuard side by side from the single iOS VPN slot, using the sing-box fork [orchestra-core](https://github.com/kyujin-cho/orchestra-core). Design documents are in [docs/design](docs/design/README.md).
+
+### Building Libbox.xcframework
+
+The app links `Libbox.xcframework` from the repository root (gitignored, never committed). Build it from an orchestra-core checkout next to this repository (`../orchestra-core`):
+
+```sh
+cd ../orchestra-core
+make lib_install            # SagerNet gomobile v0.1.13 into $(go env GOPATH)/bin
+go run ./cmd/internal/build_libbox -target apple -platform ios,iossimulator,macos
+```
+
+`build_libbox` moves the result to `../sing-box-for-apple/Libbox.xcframework`, so this checkout must keep that directory name. Omit `-platform` to also build tvOS.
+
+### Identifiers and signing
+
+Project-level settings live in `Orchestra.xcconfig`:
+
+- iOS app family (SFI and the extensions it embeds, that is every target built with the iOS or iOS Simulator SDK): bundle ID `dev.bluehouse.orchestra`, App Group `group.dev.bluehouse.orchestra`, display name "orchestra", URL schemes `orchestra` (NetBird login links, `orchestra://netbird/login?tag=<endpoint>`) and `sing-box`. The App Group doubles as the shared keychain access group of the app and its extensions.
+- macOS and tvOS apps keep the upstream identifiers (`io.nekohasekai.sfamt`) for now: the macOS helper daemon and its launchd plist hard-code them.
+- The NetBird endpoint keeps its `config_path` (the WireGuard key) in the App Group: a relative `config_path`, or the default `netbird/config.json`, resolves against the shared container.
+
+To sign with your own team, create `Local.xcconfig` next to `Orchestra.xcconfig` (it is gitignored) instead of editing the project:
+
+```
+ORCHESTRA_DEVELOPMENT_TEAM = ABCDE12345
+```
+
+Other settings from `Orchestra.xcconfig` can be overridden there too; to change the iOS bundle ID, override the SDK-conditional form, `BASE_PACKAGE_IDENTIFIER[sdk=iphone*] = com.example.orchestra`. `SFI/Info.plist` also names the iCloud container `iCloud.dev.bluehouse.orchestra` literally, because Xcode does not expand build settings in plist keys; change it together with the bundle ID. A paid Apple Developer Program team is required for the Network Extension entitlement.
+
 ## License
 
 ```

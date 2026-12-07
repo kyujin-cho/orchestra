@@ -552,7 +552,12 @@ struct MainView: View {
     }
 
     private func openURL(url: URL) {
-        if url.schemeAction == "taildrop" {
+        if url.scheme == "orchestra", url.schemeAction == "netbird" {
+            // orchestra://netbird/login?tag=<endpoint tag>, opened by the
+            // netbird-authentication notification.
+            environments.pendingNetBirdLoginTag = url.schemeQueryValue("tag") ?? ""
+            selection = .tools
+        } else if url.schemeAction == "taildrop" {
             environments.pendingTaildropEndpointTag = url.schemeQueryValue("endpoint") ?? ""
             selection = .tools
         } else if url.host == "import-remote-profile" {
