@@ -337,6 +337,9 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
             return
         }
         lastNetworkPath = networkPath
+        #if os(iOS)
+            tunnel.memoryDiagnostics.recordEvent("path", detail: networkPath, fastSampling: true)
+        #endif
         guard path.status != .unsatisfied,
               let defaultInterface = path.availableInterfaces.first
         else {

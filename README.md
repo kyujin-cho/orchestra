@@ -38,6 +38,10 @@ ORCHESTRA_DEVELOPMENT_TEAM = ABCDE12345
 
 Other settings from `Orchestra.xcconfig` can be overridden there too; to change the iOS bundle ID, override the SDK-conditional form, `BASE_PACKAGE_IDENTIFIER[sdk=iphone*] = com.example.orchestra`. `SFI/Info.plist` also names the iCloud container `iCloud.dev.bluehouse.orchestra` literally, because Xcode does not expand build settings in plist keys; change it together with the bundle ID. A paid Apple Developer Program team is required for the Network Extension entitlement.
 
+### Device diagnostics
+
+Tools → Debug → Memory Diagnostics (iOS) records the Network Extension's `phys_footprint`, available memory, Go runtime stats and endpoint states every 10 s into the App Group (on by default in Debug builds; a toggle on that screen in Release builds), detects unclean extension exits, runs a handoff probe and exports one JSONL file. `scripts/analyze-memory.py` turns an export into the ADR 0001 gate verdict (`python3 -m unittest discover -s scripts -p 'test_*.py'` tests it). The procedure is in [docs/design/device-test-runbook.md](docs/design/device-test-runbook.md).
+
 ## License
 
 ```
