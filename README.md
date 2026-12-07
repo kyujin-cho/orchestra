@@ -38,6 +38,14 @@ ORCHESTRA_DEVELOPMENT_TEAM = ABCDE12345
 
 Other settings from `Orchestra.xcconfig` can be overridden there too; to change the iOS bundle ID, override the SDK-conditional form, `BASE_PACKAGE_IDENTIFIER[sdk=iphone*] = com.example.orchestra`. `SFI/Info.plist` also names the iCloud container `iCloud.dev.bluehouse.orchestra` literally, because Xcode does not expand build settings in plist keys; change it together with the bundle ID. A paid Apple Developer Program team is required for the Network Extension entitlement.
 
+### NetBird sign-in
+
+On iOS, Tools → NetBird → Sign In (also opened by `orchestra://netbird/login?tag=<endpoint>` and the "needs login" notification) registers or re-authenticates a netbird endpoint from the app while the service runs. Set `"jwt_from_platform": true` on the endpoint so it waits for this sign-in instead of needing a credential in the profile.
+
+- **SSO**: the app asks the endpoint's management server for its identity provider's flow. PKCE opens the sign-in page in an `ASWebAuthenticationSession`, and the identity provider redirects to a loopback listener in the app. The device code flow shows a code to confirm on the verification page; use it when the identity provider does not allow the `http://localhost` redirect. The resulting JWT goes to the extension with `NetBirdSubmitJWT` and is never stored or logged.
+- **Setup key**: typed into a secure field, handed to the extension with `NetBirdSubmitSetupKey`, then cleared. It is never stored, because the WireGuard key in `config_path` identifies the peer afterwards.
+- **Session expiry**: the session deadline comes from management (`sessionExpiresAt`), so it follows the server's peer login expiration setting. The endpoint view counts down to it, and the app schedules a local notification an hour before the deadline (or after 90 % of the remaining time for shorter sessions) that opens the sign-in screen to renew the session. Notification permission is requested once, after the first SSO sign-in.
+
 ### Device diagnostics
 
 Tools → Debug → Memory Diagnostics (iOS) records the Network Extension's `phys_footprint`, available memory, Go runtime stats and endpoint states every 10 s into the App Group (on by default in Debug builds; a toggle on that screen in Release builds), detects unclean extension exits, runs a handoff probe and exports one JSONL file. `scripts/analyze-memory.py` turns an export into the ADR 0001 gate verdict (`python3 -m unittest discover -s scripts -p 'test_*.py'` tests it). The procedure is in [docs/design/device-test-runbook.md](docs/design/device-test-runbook.md).

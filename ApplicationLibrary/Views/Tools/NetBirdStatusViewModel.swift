@@ -125,6 +125,9 @@ public final class NetBirdStatusViewModel: BaseViewModel {
             DispatchQueue.main.async { [self] in
                 guard let viewModel, viewModel.isSubscribed else { return }
                 viewModel.endpoints = endpoints
+                #if os(iOS)
+                    NetBirdSessionExpiryNotifier.update(endpoints)
+                #endif
             }
         }
 
