@@ -28,6 +28,7 @@ Start with `00-overview.md`, then read the numbered design docs in order. ADRs h
 | [07-build-and-release.md](07-build-and-release.md) | Exact `go.mod` diff, build tags, Go toolchain, proto conflict, binary size & idle memory deltas, fork naming, GPLv3/BSD-3 obligations, TestFlight | **D9** (links to D2, D4) | Draft (2026-12-07) |
 | [08-test-plan.md](08-test-plan.md) | Unit fixtures, L4/L3/DNS isolation tests, macOS self-hosted NetBird + Headscale lab, iOS device matrix, memory tests, phase acceptance criteria | — | Draft (2026-12-07) |
 | [09-roadmap.md](09-roadmap.md) | Revised phased execution plan, Design 1 vs 2 gate, decision index (D1–D10), and open questions tracker (all SYNTHESIS §6 items) | Index of D1–D10 | Draft (2026-12-07) |
+| [device-test-runbook.md](device-test-runbook.md) | On-device procedure for #22: build/install, M2–M4 memory checkpoints, handoff and sleep/wake timing, ICE audit, `enforceRoutes`, posture checks, D1 gate evaluation with `scripts/analyze-memory.py` | Evaluates D1 | Ready to run (2026-12-07) |
 | [REVIEW-NOTES.md](REVIEW-NOTES.md) | Research inconsistencies noticed, direct source verifications made during doc authoring, and questions for Kyujin | — | Draft (2026-12-07) |
 
 ### Architecture Decision Records (`adr/`)

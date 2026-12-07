@@ -80,6 +80,8 @@ Develop and test Phases 1–3 against a completely throwaway lab before ever tou
 
 ### 4.2 Memory measurement protocol (`research/04 §1`, `05-ios-integration.md §6`)
 
+The step-by-step procedure, the in-app instrumentation (Tools → Debug → Memory Diagnostics) and the analyzer (`scripts/analyze-memory.py`) are in [device-test-runbook.md](device-test-runbook.md).
+
 Record `phys_footprint` (Xcode Memory Gauge / `footprint` on `.memgraph`) and `os_proc_available_memory()` at each stage:
 
 | Checkpoint | Condition | Pass criterion |
