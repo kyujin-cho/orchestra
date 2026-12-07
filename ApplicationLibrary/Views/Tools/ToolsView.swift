@@ -211,6 +211,11 @@ public struct ToolsView: View {
                                 Label("Power Report", systemImage: "battery.50percent")
                                     .badge(environments.powerReportManager.unreadCount)
                             }
+                            FormNavigationLink {
+                                MemoryDiagnosticsView()
+                            } label: {
+                                Label("Memory Diagnostics", systemImage: "chart.xyaxis.line")
+                            }
                         #else
                             FormNavigationLink {
                                 CrashReportListView()
