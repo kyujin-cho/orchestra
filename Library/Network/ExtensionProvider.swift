@@ -66,6 +66,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     public var overridePreferences: OverridePreferences?
     #if os(iOS)
         private var screenStateObserver: ScreenStateObserver?
+        let memoryDiagnostics = MemoryDiagnosticsRecorder()
     #endif
     #if os(iOS) || os(tvOS)
         private var profileUpdater: ExtensionProfileUpdater?
@@ -183,6 +184,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     override open func startTunnel(options startOptions: [String: NSObject]?) async throws {
+        #if os(iOS)
+            memoryDiagnostics.detectPreviousExit()
+        #endif
         let basePath: String
         let workingPath: String
         let tempPath: String
@@ -304,6 +308,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             throw error
         }
         writeMessage("(packet-tunnel): Here I stand")
+        #if os(iOS)
+            await memoryDiagnostics.start(commandServer: commandServer)
+        #endif
         #if os(iOS) || os(tvOS)
             let profileUpdater = ExtensionProfileUpdater(self)
             self.profileUpdater = profileUpdater
@@ -420,6 +427,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     override open func stopTunnel(with reason: NEProviderStopReason) async {
         writeMessage("(packet-tunnel) stopping, reason: \(reason)")
         #if os(iOS)
+            memoryDiagnostics.stop(reason: "\(reason)")
             screenStateObserver?.cancel()
             screenStateObserver = nil
         #endif
@@ -477,12 +485,18 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     override open func sleep() async {
+        #if os(iOS)
+            memoryDiagnostics.recordEvent("sleep")
+        #endif
         if let commandServer {
             commandServer.pause()
         }
     }
 
     override open func wake() {
+        #if os(iOS)
+            memoryDiagnostics.recordEvent("wake", fastSampling: true)
+        #endif
         if let commandServer {
             commandServer.wake()
         }

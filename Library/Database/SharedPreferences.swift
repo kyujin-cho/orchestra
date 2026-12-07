@@ -56,6 +56,12 @@ public enum SharedPreferences {
 
     public static let powerReportEnabled = Preference<Bool>("power_report_enabled", defaultValue: false)
 
+    // Memory diagnostics (orchestra#22): samples every 10 s into the App
+    // Group, on by default in Debug builds only. The handoff probe targets
+    // are "label=URL" lines.
+    public static let memoryDiagnosticsEnabled = Preference<Bool>("memory_diagnostics_enabled", defaultValue: Variant.inDebug)
+    public static let handoffProbeTargets = Preference<[String]>("handoff_probe_targets", defaultValue: [])
+
     #if os(macOS)
         public static let oomKillerEnabled = Preference<Bool>("oom_killer_enabled", defaultValue: false)
         public static let oomMemoryLimitMB = Preference<Int>("oom_memory_limit_mb", defaultValue: 50)
