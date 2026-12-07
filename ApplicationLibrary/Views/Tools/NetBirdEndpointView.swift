@@ -129,7 +129,16 @@ public struct NetBirdEndpointView: View {
                 }
             }
             if let expiry = endpoint.sessionExpiryDate {
-                FormTextItem("Session Expires", sessionExpiryText(expiry))
+                NetBirdSessionExpiryItem(expiry: expiry)
+                #if os(iOS)
+                    if endpoint.isConnected {
+                        FormNavigationLink {
+                            NetBirdLoginView(statusViewModel: viewModel, endpointTag: endpointTag, reauthenticate: true)
+                        } label: {
+                            Label("Renew Sign-In", systemImage: "arrow.clockwise.circle")
+                        }
+                    }
+                #endif
             }
         }
     }
@@ -138,25 +147,27 @@ public struct NetBirdEndpointView: View {
         Section {
             Label("Login required", systemImage: "key.fill")
                 .foregroundStyle(.orange)
-            Text("Signing in to NetBird from this app is not available yet. To register this device, set \"setup_key\" on the netbird endpoint in your profile and restart the service. The device key is then kept in the app's shared container (config_path), so the setup key is only needed for the first login.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+            #if os(iOS)
+                FormNavigationLink {
+                    NetBirdLoginView(statusViewModel: viewModel, endpointTag: endpointTag, reauthenticate: endpoint?.lastError.localizedCaseInsensitiveContains("expired") == true)
+                } label: {
+                    Label("Sign In", systemImage: "person.badge.key")
+                }
+            #else
+                Text("Signing in to NetBird from this app is not available yet. To register this device, set \"setup_key\" on the netbird endpoint in your profile and restart the service. The device key is then kept in the app's shared container (config_path), so the setup key is only needed for the first login.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            #endif
         } header: {
             Text("Login")
         }
     }
 
-    private func sessionExpiryText(_ date: Date) -> String {
-        let now = Date()
-        if date <= now {
-            return String(localized: "Expired")
-        }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: date, relativeTo: now)
+    private func stateText(_ state: String) -> String {
+        Self.stateText(state)
     }
 
-    private func stateText(_ state: String) -> String {
+    static func stateText(_ state: String) -> String {
         switch state {
         case LibboxNetBirdStateConnected: String(localized: "Connected")
         case LibboxNetBirdStateConnecting: String(localized: "Connecting")

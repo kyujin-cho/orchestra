@@ -197,6 +197,9 @@ public class ExtensionEnvironments {
     /// Set by orchestra://netbird/login?tag=<tag> (the netbird-authentication
     /// notification); the Tools tab opens that endpoint's NetBird view.
     public var pendingNetBirdLoginTag: String?
+    /// Set with pendingNetBirdLoginTag by orchestra://netbird/login?reauth=1
+    /// (the session expiry warning): renew the session of a registered peer.
+    public var pendingNetBirdLoginReauth = false
     public var toolsBadgeCount: Int {
         totalUnreadReportCount + taildropUnreadCount
     }

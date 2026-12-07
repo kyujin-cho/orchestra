@@ -14,6 +14,7 @@ public struct ToolsView: View {
     @State private var openVPNViewModel = OpenVPNStatusViewModel()
     @State private var netBirdViewModel = NetBirdStatusViewModel()
     @State private var netBirdLoginTag: String?
+    @State private var netBirdLoginReauth = false
     #if os(macOS)
         @State private var usbipProviderViewModel = USBIPProviderViewModel()
     #endif
@@ -343,7 +344,11 @@ public struct ToolsView: View {
                     }
                 )) {
                     if let netBirdLoginTag {
-                        NetBirdEndpointView(viewModel: netBirdViewModel, endpointTag: netBirdLoginTag, loginRequested: true)
+                        #if os(iOS)
+                            NetBirdLoginView(statusViewModel: netBirdViewModel, endpointTag: netBirdLoginTag, reauthenticate: netBirdLoginReauth)
+                        #else
+                            NetBirdEndpointView(viewModel: netBirdViewModel, endpointTag: netBirdLoginTag, loginRequested: true)
+                        #endif
                     }
                 }
             }
@@ -384,6 +389,8 @@ public struct ToolsView: View {
         private func resolveNetBirdLoginNavigation() {
             guard let requested = environments.pendingNetBirdLoginTag else { return }
             environments.pendingNetBirdLoginTag = nil
+            netBirdLoginReauth = environments.pendingNetBirdLoginReauth
+            environments.pendingNetBirdLoginReauth = false
             // An empty or unknown tag falls back to the only NetBird endpoint.
             if netBirdViewModel.endpoint(tag: requested) == nil, netBirdViewModel.endpoints.count == 1 {
                 netBirdLoginTag = netBirdViewModel.endpoints[0].endpointTag

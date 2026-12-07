@@ -555,6 +555,7 @@ struct MainView: View {
         if url.scheme == "orchestra", url.schemeAction == "netbird" {
             // orchestra://netbird/login?tag=<endpoint tag>, opened by the
             // netbird-authentication notification.
+            environments.pendingNetBirdLoginReauth = url.schemeQueryValue("reauth") == "1"
             environments.pendingNetBirdLoginTag = url.schemeQueryValue("tag") ?? ""
             selection = .tools
         } else if url.schemeAction == "taildrop" {
