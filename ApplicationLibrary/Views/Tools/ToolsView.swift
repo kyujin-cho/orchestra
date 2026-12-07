@@ -12,6 +12,8 @@ public struct ToolsView: View {
     @State private var usbipViewModel = USBIPStatusViewModel()
     @State private var openConnectViewModel = OpenConnectStatusViewModel()
     @State private var openVPNViewModel = OpenVPNStatusViewModel()
+    @State private var netBirdViewModel = NetBirdStatusViewModel()
+    @State private var netBirdLoginTag: String?
     #if os(macOS)
         @State private var usbipProviderViewModel = USBIPProviderViewModel()
     #endif
@@ -37,8 +39,28 @@ public struct ToolsView: View {
         WithPerceptionTracking {
             @Bindable var tailscaleViewModel = tailscaleViewModel
             FormView {
-                if !tailscaleViewModel.endpoints.isEmpty || !openConnectViewModel.endpoints.isEmpty || !openVPNViewModel.endpoints.isEmpty {
+                if !tailscaleViewModel.endpoints.isEmpty || !netBirdViewModel.endpoints.isEmpty || !openConnectViewModel.endpoints.isEmpty || !openVPNViewModel.endpoints.isEmpty {
                     Section("Endpoints") {
+                        ForEach(netBirdViewModel.endpoints) { endpoint in
+                            WithPerceptionTracking {
+                                FormNavigationLink {
+                                    NetBirdEndpointView(viewModel: netBirdViewModel, endpointTag: endpoint.endpointTag)
+                                } label: {
+                                    HStack {
+                                        if netBirdViewModel.endpoints.count == 1 {
+                                            Label("NetBird", systemImage: "point.3.connected.trianglepath.dotted")
+                                        } else {
+                                            Label("NetBird: \(endpoint.endpointTag)", systemImage: "point.3.connected.trianglepath.dotted")
+                                        }
+                                        if endpoint.needsLogin || !endpoint.collisionWarning.isEmpty {
+                                            Spacer()
+                                            Image(systemName: "exclamationmark.circle.fill")
+                                                .foregroundStyle(.orange)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         ForEach(tailscaleViewModel.endpoints) { endpoint in
                             WithPerceptionTracking {
                                 FormNavigationLink {
@@ -262,6 +284,7 @@ public struct ToolsView: View {
             .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { usbipViewModel.subscribe() }, onInactive: { usbipViewModel.cancel() }))
             .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { openConnectViewModel.subscribe() }, onInactive: { openConnectViewModel.cancel() }))
             .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { openVPNViewModel.subscribe() }, onInactive: { openVPNViewModel.cancel() }))
+            .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { netBirdViewModel.subscribe() }, onInactive: { netBirdViewModel.cancel() }))
             #if os(macOS)
                 .modifier(ConnectionLifecycleObserver(profile: environments.extensionProfile, remoteServerID: environments.remoteServer?.id, onActive: { usbipProviderViewModel.start() }, onInactive: { usbipProviderViewModel.cancel() }))
             #endif
@@ -305,6 +328,26 @@ public struct ToolsView: View {
             .onChangeCompat(of: tailscaleViewModel.endpoints.map(\.endpointTag)) { _ in
                 resolveTaildropNavigation()
             }
+            .background {
+                NavigationDestinationCompat(isPresented: Binding(
+                    get: { netBirdLoginTag != nil },
+                    set: { newValue in
+                        if !newValue {
+                            netBirdLoginTag = nil
+                        }
+                    }
+                )) {
+                    if let netBirdLoginTag {
+                        NetBirdEndpointView(viewModel: netBirdViewModel, endpointTag: netBirdLoginTag, loginRequested: true)
+                    }
+                }
+            }
+            .onAppear {
+                resolveNetBirdLoginNavigation()
+            }
+            .onChangeCompat(of: environments.pendingNetBirdLoginTag) { _ in
+                resolveNetBirdLoginNavigation()
+            }
             .platformSheet(item: $sshPromptPeer, size: PlatformSheetSize(minWidth: 360, minHeight: 220), onDismiss: {
                 if let session = pendingSSHSession {
                     pendingSSHSession = nil
@@ -333,6 +376,17 @@ public struct ToolsView: View {
     #endif
 
     #if !os(tvOS)
+        private func resolveNetBirdLoginNavigation() {
+            guard let requested = environments.pendingNetBirdLoginTag else { return }
+            environments.pendingNetBirdLoginTag = nil
+            // An empty or unknown tag falls back to the only NetBird endpoint.
+            if netBirdViewModel.endpoint(tag: requested) == nil, netBirdViewModel.endpoints.count == 1 {
+                netBirdLoginTag = netBirdViewModel.endpoints[0].endpointTag
+            } else {
+                netBirdLoginTag = requested
+            }
+        }
+
         private func resolveTaildropNavigation() {
             guard let requested = environments.pendingTaildropEndpointTag, let endpoint = tailscaleViewModel.endpoint(tag: requested) ?? tailscaleViewModel.endpoints.first else { return }
             environments.pendingTaildropEndpointTag = nil
